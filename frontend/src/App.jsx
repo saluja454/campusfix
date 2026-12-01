@@ -29,6 +29,8 @@ import MyComplaints from "./pages/student/MyComplaints";
 import Notifications from "./pages/student/Notifications";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import SubmitComplaint from "./pages/student/SubmitComplaint";
+import { useEffect, useState } from "react";
+import { apiRequest } from "./services/api";
 
 function HomeRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -50,9 +52,22 @@ function HomeRedirect() {
 }
 
 export default function App() {
+  const [serverReady, setServerReady] = useState(false);
+
+useEffect(() => {
+  apiRequest("/api/health", { skipAuth: true })
+    .then(() => setServerReady(true))
+    .catch(() => setServerReady(true));
+}, []);
+
   return (
     <AuthProvider>
       <BrowserRouter>
+        {!serverReady && (
+          <div style={{ background: "#fff3cd", padding: "8px", textAlign: "center" }}>
+            Starting server, please wait up to a minute...
+          </div>
+        )}
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
 

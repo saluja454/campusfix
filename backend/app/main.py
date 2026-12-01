@@ -39,6 +39,8 @@ def _get_allowed_origins() -> list[str]:
     origins = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://campusfix-delta-five.vercel.app",
+
     ]
     extra = os.getenv("CORS_ORIGINS", "")
     for item in extra.split(","):
@@ -56,6 +58,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# message for the frontend that backend is loading
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 # Ensure uploads directory exists before mounting StaticFiles
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
